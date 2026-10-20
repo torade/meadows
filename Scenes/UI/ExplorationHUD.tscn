@@ -245,7 +245,7 @@ text = "WASD: move  Mouse: aim  Click/Space: fire"
 [node name="Status" type="Label" parent="Screen/BottomPanel/Margin/Row"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.76, 0.83, 0.51, 1)
-text = "E: door  R: retry"
+text = "E: door  R: retry  Esc: levels"
 
 [node name="Banner" type="PanelContainer" parent="Screen"]
 visible = false
@@ -337,11 +337,26 @@ text = "Time  00:00\nEggs  0 / 20\nChickens defeated  0 / 5\nHearts remaining  3
 horizontal_alignment = 1
 
 [node name="Footnote" type="Label" parent="Screen/ResultOverlay/Center/Panel/Margin/Rows"]
+custom_minimum_size = Vector2(352, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.76, 0.83, 0.51, 1)
-text = "Next maps arrive in Stage 3."
+text = "Records and unlocked maps are saved locally."
 horizontal_alignment = 1
+autowrap_mode = 2
 
-[node name="RetryButton" type="Button" parent="Screen/ResultOverlay/Center/Panel/Margin/Rows"]
+[node name="Actions" type="HBoxContainer" parent="Screen/ResultOverlay/Center/Panel/Margin/Rows"]
 layout_mode = 2
-text = "PLAY AGAIN"
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="NextButton" type="Button" parent="Screen/ResultOverlay/Center/Panel/Margin/Rows/Actions"]
+layout_mode = 2
+text = "NEXT LEVEL"
+
+[node name="RetryButton" type="Button" parent="Screen/ResultOverlay/Center/Panel/Margin/Rows/Actions"]
+layout_mode = 2
+text = "RETRY"
+
+[node name="MenuButton" type="Button" parent="Screen/ResultOverlay/Center/Panel/Margin/Rows/Actions"]
+layout_mode = 2
+text = "LEVEL SELECT"

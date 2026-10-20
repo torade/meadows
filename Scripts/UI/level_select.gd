@@ -1,0 +1,131 @@
+extends Control
+## Keyboard/mouse/gamepad level picker, with persistent bests and per-map TOP 10.
+
+const GOLD := Color(0.94, 0.83, 0.5)
+const SOFT_GREEN := Color(0.76, 0.83, 0.61)
+
+@onready var cards: HBoxContainer = $Margin/Rows/Cards
+@onready var notice: Label = $Margin/Rows/Notice
+@onready var records_overlay: Control = $RecordsOverlay
+@onready var progress: ProgressStore = get_node("/root/Progress")
+
+var play_buttons: Array[Button] = []
+var records_buttons: Array[Button] = []
+var starting: bool = false
+var previous_focus: Control
+
+
+func _ready() -> void:
+	for id in range(1, LevelCatalog.COUNT + 1):
+		cards.add_child(_make_card(id))
+	notice.text = progress.last_notice
+	notice.visible = not notice.text.is_empty()
+	$RecordsOverlay/Center/Panel/Margin/Rows/Close.pressed.connect(close_records)
+	play_buttons[progress.unlocked_level - 1].grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if records_overlay.visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("level_select")):
+		close_records()
+		get_viewport().set_input_as_handled()
+
+
+func _make_card(id: int) -> PanelContainer:
+	var info := LevelCatalog.get_level(id)
+	var record := progress.get_record(id)
+	var unlocked := progress.is_unlocked(id)
+	var panel := PanelContainer.new()
+	panel.name = "Level%d" % id
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 10)
+	panel.add_child(margin)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 6)
+	margin.add_child(rows)
+	rows.add_child(_label("%02d / %s" % [id, info["difficulty"]], GOLD))
+	rows.add_child(_label(info["title"]))
+	var description := _label(info["description"], SOFT_GREEN)
+	description.custom_minimum_size = Vector2(156, 42)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_child(description)
+	var best_text := "Best time  --:--\nMost eggs  -- / %d\nClears  0" % int(info["eggs"])
+	if not record.is_empty():
+		best_text = "Best time  %s\nMost eggs  %d / %d\nClears  %d" % [ExplorationHUD.format_time(record["best_time"]), record["best_eggs"], info["eggs"], record["clears"]]
+	var best := _label(best_text)
+	best.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rows.add_child(best)
+	rows.add_child(_label("CLEARED" if progress.is_completed(id) else ("READY TO EXPLORE" if unlocked else "CLEAR LEVEL %d FIRST" % (id - 1)), SOFT_GREEN))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 6)
+	rows.add_child(actions)
+	var play := Button.new()
+	play.name = "Play"
+	play.text = "PLAY" if unlocked else "LOCKED"
+	play.disabled = not unlocked
+	play.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	play.pressed.connect(start_level.bind(id))
+	actions.add_child(play)
+	play_buttons.append(play)
+	var records_button := Button.new()
+	records_button.name = "Records"
+	records_button.text = "TOP 10"
+	records_button.disabled = record.is_empty()
+	records_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	records_button.pressed.connect(show_records.bind(id))
+	actions.add_child(records_button)
+	records_buttons.append(records_button)
+	return panel
+
+
+func start_level(id: int) -> void:
+	if starting or records_overlay.visible or not progress.begin_level(id, 3):
+		return
+	starting = true
+	call_deferred("_enter_game")
+
+
+func _enter_game() -> void:
+	var result := get_tree().change_scene_to_file(LevelCatalog.GAME_SCENE)
+	if result != OK:
+		starting = false
+		notice.text = "Could not load the map. Please try again."
+		notice.show()
+
+
+func show_records(id: int) -> void:
+	var record := progress.get_record(id)
+	if record.is_empty():
+		return
+	previous_focus = get_viewport().gui_get_focus_owner()
+	var rows := $RecordsOverlay/Center/Panel/Margin/Rows
+	rows.get_node("Title").text = "%s / TOP 10" % LevelCatalog.get_level(id)["title"]
+	var lines: Array[String] = ["      TIME         EGGS    CHICKENS"]
+	var runs: Array = record["runs"]
+	for index in runs.size():
+		var run: Dictionary = runs[index]
+		var precise_time := ExplorationHUD.format_time(run["time"]) + ".%02d" % (int(float(run["time"]) * 100.0) % 100)
+		lines.append("%02d.   %-10s   %02d/%02d     %02d/%02d" % [index + 1, precise_time, run["eggs"], run["total_eggs"], run["chickens"], run["total_chickens"]])
+	rows.get_node("Records").text = "\n".join(lines)
+	records_overlay.show()
+	var close := rows.get_node("Close") as Button
+	# Keep keyboard/gamepad navigation inside the modal, not behind its dim layer.
+	for property in ["focus_neighbor_left", "focus_neighbor_right", "focus_neighbor_top", "focus_neighbor_bottom", "focus_next", "focus_previous"]:
+		close.set(property, NodePath("."))
+	close.grab_focus()
+
+
+func close_records() -> void:
+	records_overlay.hide()
+	if is_instance_valid(previous_focus):
+		previous_focus.grab_focus()
+	else:
+		play_buttons[0].grab_focus()
+
+
+func _label(text: String, color: Color = Color(0.95, 0.94, 0.78)) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", color)
+	return label

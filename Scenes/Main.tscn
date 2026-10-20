@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://5jgg8ol76flk"]
 
 [ext_resource type="Script" uid="uid://cntnueex7jjo5" path="res://Scripts/main.gd" id="1_main"]
-[ext_resource type="PackedScene" path="res://Scenes/Levels/Level01.tscn" id="2_level"]
 [ext_resource type="PackedScene" path="res://Scenes/Actors/Player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ExplorationHUD.tscn" id="4_hud"]
 
@@ -9,8 +8,6 @@
 y_sort_enabled = true
 texture_filter = 1
 script = ExtResource("1_main")
-
-[node name="Level01" parent="." unique_id=1434768872 instance=ExtResource("2_level")]
 
 [node name="Player" parent="." unique_id=782190003 instance=ExtResource("3_player")]
 position = Vector2(168, 536)

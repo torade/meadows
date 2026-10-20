@@ -15,6 +15,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ProgressStore.install_test_store(self)
 	game = MAIN_SCENE.instantiate() as Node2D
 	root.add_child(game)
 	current_scene = game
@@ -29,6 +30,20 @@ func _run() -> void:
 	_check(player.animated_sprite.animation == &"idle_down", "Idle animation is ready")
 	_check(player.camera.limit_right == 1024 and player.camera.limit_bottom == 704,
 		"Camera limits match the large map")
+	_check(player.camera.zoom.is_equal_approx(Vector2(1.5, 1.5)), "Camera is moderately zoomed out")
+	_check(ProjectSettings.get_setting("display/window/size/mode") == Window.MODE_MAXIMIZED,
+		"The game starts maximized without changing camera zoom")
+	if DisplayServer.get_name() != "headless":
+		_check(root.mode == Window.MODE_MAXIMIZED, "The actual game window is maximized")
+	_check(not player.camera.position_smoothing_enabled, "Camera follow has no easing trail")
+	_check(player.camera.process_callback == Camera2D.CAMERA2D_PROCESS_PHYSICS,
+		"Camera follows in the same update loop as movement")
+	_check(ProjectSettings.get_setting("display/window/stretch/mode") == "canvas_items",
+		"Pixel art is rendered at window resolution before scaling")
+	_check(player.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "The cat keeps sharp nearest-neighbor filtering")
+	for direction in ["down", "up", "left", "right"]:
+		_check(is_equal_approx(player.animated_sprite.sprite_frames.get_animation_speed("walk_" + direction), 10.0),
+			"Walking animation has a snappier cadence: " + direction)
 	_check(player.animated_sprite.sprite_frames.get_animation_names().size() == 8,
 		"Four walking and four idle animations are available")
 	_check(InputMap.action_get_events("move_left").size() == 3,
@@ -46,6 +61,10 @@ func _run() -> void:
 	var diagonal_distance := player.global_position.distance_to(spawn)
 	_check(absf(diagonal_distance - cardinal_distance) < 2.0,
 		"Diagonal movement is not faster than straight movement")
+	await _place(Vector2(424, 376))
+	await _move([&"move_right"], 8)
+	_check(player.camera.get_screen_center_position().distance_to(player.global_position) < 1.0,
+		"The camera stays with the cat rather than catching up after stopping")
 
 	await _place(Vector2(600, 328))
 	await _move([&"move_right"], 30)
@@ -70,11 +89,12 @@ func _run() -> void:
 
 	await _place(Vector2(56, 56))
 	var camera_center := player.camera.get_screen_center_position()
-	_check(camera_center.x >= 159.0 and camera_center.y >= 89.0,
+	var half_view := Vector2(640, 360) / player.camera.zoom * 0.5
+	_check(camera_center.x >= half_view.x - 1.0 and camera_center.y >= half_view.y - 1.0,
 		"The camera does not reveal space beyond the upper map edges")
 	await _place(Vector2(968, 648))
 	camera_center = player.camera.get_screen_center_position()
-	_check(camera_center.x <= 865.0 and camera_center.y <= 615.0,
+	_check(camera_center.x <= 1024.0 - half_view.x + 1.0 and camera_center.y <= 704.0 - half_view.y + 1.0,
 		"The camera does not reveal space beyond the lower map edges")
 
 	game.reset_player()
@@ -166,6 +186,8 @@ func _capture_previews() -> void:
 	await _place(Vector2(632, 376))
 	await _save_preview(folder.path_join("stage1-bridge.png"))
 	var camera := player.camera
+	var original_zoom := camera.zoom
+	var original_smoothing := camera.position_smoothing_enabled
 	camera.position_smoothing_enabled = false
 	camera.limit_left = -10000
 	camera.limit_top = -10000
@@ -176,8 +198,8 @@ func _capture_previews() -> void:
 	await _place(Vector2(512, 352))
 	await _save_preview(folder.path_join("stage1-map.png"))
 	game.get_node("HUD").show()
-	camera.zoom = Vector2(2, 2)
-	camera.position_smoothing_enabled = true
+	camera.zoom = original_zoom
+	camera.position_smoothing_enabled = original_smoothing
 	player.set_camera_bounds(Rect2i(0, 0, 1024, 704))
 	await _place(Vector2(168, 536))
 

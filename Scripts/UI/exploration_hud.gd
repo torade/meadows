@@ -2,6 +2,8 @@ class_name ExplorationHUD
 extends CanvasLayer
 
 signal retry_requested
+signal next_requested
+signal menu_requested
 
 @onready var level_name: Label = $Screen/TopPanel/Margin/VBox/LevelName
 @onready var objective: Label = $Screen/TopPanel/Margin/VBox/Objective
@@ -13,7 +15,9 @@ signal retry_requested
 @onready var banner: PanelContainer = $Screen/Banner
 @onready var banner_label: Label = $Screen/Banner/Margin/Message
 @onready var result_overlay: Control = $Screen/ResultOverlay
-@onready var retry_button: Button = $Screen/ResultOverlay/Center/Panel/Margin/Rows/RetryButton
+@onready var retry_button: Button = $Screen/ResultOverlay/Center/Panel/Margin/Rows/Actions/RetryButton
+@onready var next_button: Button = $Screen/ResultOverlay/Center/Panel/Margin/Rows/Actions/NextButton
+@onready var menu_button: Button = $Screen/ResultOverlay/Center/Panel/Margin/Rows/Actions/MenuButton
 @onready var controls_label: Label = $Screen/BottomPanel/Margin/Row/Controls
 @onready var status_label: Label = $Screen/BottomPanel/Margin/Row/Status
 
@@ -25,6 +29,8 @@ var timer_second: int = -1
 
 func _ready() -> void:
 	retry_button.pressed.connect(func() -> void: retry_requested.emit())
+	next_button.pressed.connect(func() -> void: next_requested.emit())
+	menu_button.pressed.connect(func() -> void: menu_requested.emit())
 
 
 func _process(delta: float) -> void:
@@ -36,14 +42,18 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.3):
 		controls_label.text = "Left stick: move  Right stick: aim  RT: fire"
-		status_label.text = "A: door  Back: retry"
+		status_label.text = "A: door  Back: retry  Start: levels"
 	elif event is InputEventKey or event is InputEventMouseButton or event is InputEventMouseMotion:
 		controls_label.text = "WASD: move  Mouse: aim  Click/Space: fire"
-		status_label.text = "E: door  R: retry"
+		status_label.text = "E: door  R: retry  Esc: levels"
 
 
 func set_level_title(title: String) -> void:
 	level_name.text = title
+
+
+func set_chapter(number: int, title: String) -> void:
+	$Screen/TopPanel/Margin/VBox/Chapter.text = "%02d / %s" % [number, title]
 
 
 func set_objective(text: String) -> void:
@@ -76,19 +86,30 @@ func set_exit_hint(text: String) -> void:
 	exit_hint = text
 
 
-func show_result(completed: bool, summary: Dictionary) -> void:
+func show_result(completed: bool, summary: Dictionary, number: int = 1) -> void:
 	var rows := $Screen/ResultOverlay/Center/Panel/Margin/Rows
-	rows.get_node("Heading").text = "MEADOW CLEARED" if completed else "OUT OF HEARTS"
-	rows.get_node("Description").text = "You found the key and reached the old coop." if completed else "The chickens caught you. Give it another try!"
+	var finale := completed and number == LevelCatalog.COUNT
+	rows.get_node("Heading").text = "ALL MEADOWS CLEARED" if finale else ("MEADOW CLEARED" if completed else "OUT OF HEARTS")
+	rows.get_node("Description").text = "All three keys found. You made it home!" if finale else ("You found the key and reached the old coop." if completed else "The chickens caught you. Give it another try!")
 	rows.get_node("Results").text = "Time  %s\nEggs  %d / %d\nChickens defeated  %d / %d\nHearts remaining  %d / 3" % [
 		format_time(summary["time"]), summary["eggs"], summary["total_eggs"],
 		summary["chickens"], summary["total_chickens"], summary["hearts"],
 	]
-	rows.get_node("Footnote").text = "Next maps arrive in Stage 3." if completed else "Retry resets this map, its eggs, and your three hearts."
-	retry_button.text = "PLAY AGAIN" if completed else "TRY AGAIN"
+	var footnote := "Retry resets this map, its eggs, and your three hearts."
+	if completed:
+		footnote = "Campaign complete. Replay any map from level select." if finale else "Level %d unlocked. Continue with %d / 3 hearts." % [number + 1, summary["hearts"]]
+		footnote = ("New best time! " if summary.get("new_best_time", false) else "Records saved. ") + footnote
+		if not summary.get("save_ok", true):
+			footnote = "Could not save to disk. Progress is available for this session."
+	rows.get_node("Footnote").text = footnote
+	retry_button.text = "REPLAY" if completed else "RETRY"
+	next_button.visible = completed and not finale
 	result_overlay.show()
 	banner.hide()
-	retry_button.grab_focus()
+	if next_button.visible:
+		next_button.grab_focus()
+	else:
+		retry_button.grab_focus()
 
 
 static func format_time(seconds: float) -> String:

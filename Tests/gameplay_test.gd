@@ -18,6 +18,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ProgressStore.install_test_store(self)
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--capture-dir="):
 			capture_folder = argument.trim_prefix("--capture-dir=")

@@ -6,6 +6,11 @@ const CELL_SIZE := 16
 
 @export var level_title: String = "Meadow Crossing"
 @export var world_bounds: Rect2i = Rect2i(0, 0, 1024, 704)
+@export var level_number: int = 1
+@export var key_hint: String = "inside the orchard"
+@export var initial_objective: String = "Find the key in the orchard"
+@export var intro_message: String = "Find the orchard key, then reach the old coop."
+@export var key_found_message: String = "Key found! Cross the bridge and reach the old coop."
 
 @onready var spawn_point: Marker2D = $SpawnPoint
 

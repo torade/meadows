@@ -1,5 +1,5 @@
 extends SceneTree
-## Completes the actual map using movement/aim/fire/interaction input only.
+## Completes all three maps using movement/aim/fire/interaction input only.
 ## No teleporting, disabling enemies, damage overrides, or inventory injection.
 ## Godot --headless --path . --fixed-fps 60 --script Tests/playthrough_test.gd
 
@@ -15,37 +15,50 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ProgressStore.install_test_store(self)
 	game = MAIN_SCENE.instantiate() as Node2D
 	root.add_child(game)
 	current_scene = game
 	await game.ready_for_play
-	player = game.get_node("Player") as CatPlayer
-	level = game.get_node("Level01") as GameLevel
-	var reached_key: bool = await _walk_to(Vector2(200, 152))
-	if not reached_key or not game.has_key:
-		_fail("The cat could not reach and collect the orchard key.")
-		return
-	print("PASS: Reached the orchard and collected the key through live gameplay.")
-	var reached_exit: bool = await _walk_to(Vector2(872, 168))
-	if not reached_exit:
-		_fail("The cat could not reach the coop through live gameplay.")
-		return
-	for index in 4:
+	for id in range(1, LevelCatalog.COUNT + 1):
+		player = game.get_node("Player") as CatPlayer
+		level = game.level
+		var key_position := Vector2.ZERO
+		for pickup in game.gameplay.get_node("Pickups").get_children():
+			if pickup.kind == MeadowPickup.Kind.KEY:
+				key_position = pickup.global_position
+		var reached_key: bool = await _walk_to(key_position)
+		if not reached_key or not game.has_key:
+			_fail("Level %d: could not reach and collect the key." % id)
+			return
+		var reached_exit: bool = await _walk_to(game.exit.global_position)
+		if not reached_exit:
+			_fail("Level %d: could not reach the coop." % id)
+			return
+		for index in 4:
+			await physics_frame
+		var interact := InputEventAction.new()
+		interact.action = &"interact"
+		interact.pressed = true
+		Input.parse_input_event(interact)
 		await physics_frame
-	var interact := InputEventAction.new()
-	interact.action = &"interact"
-	interact.pressed = true
-	Input.parse_input_event(interact)
-	await physics_frame
-	await process_frame
-	if game.phase != game.Phase.COMPLETE or player.health <= 0:
-		_fail("The exit did not complete the live attempt.")
-		return
-	print("PASS: Crossed the bridge, used the key, and completed the map alive.")
-	print("Playthrough: %s, %d hearts, %d eggs, %d chickens defeated." % [
-		ExplorationHUD.format_time(game.elapsed_seconds), player.health,
-		game.eggs, game.defeated_chickens,
-	])
+		await process_frame
+		if game.phase != game.Phase.COMPLETE or player.health <= 0:
+			_fail("Level %d: exit did not complete the live attempt." % id)
+			return
+		print("PASS: %s cleared alive: %s, %d hearts, %d eggs, %d chickens defeated." % [
+			level.level_title, ExplorationHUD.format_time(game.elapsed_seconds), player.health,
+			game.eggs, game.defeated_chickens,
+		])
+		_release_input()
+		if id < LevelCatalog.COUNT:
+			game.hud.next_button.pressed.emit()
+			for index in 8:
+				await physics_frame
+			game = current_scene as Node2D
+			if game.phase == game.Phase.LOADING:
+				await game.ready_for_play
+	print("PASS: Entire campaign completed with all enemies active and no teleports.")
 	_release_input()
 	game.queue_free()
 	await process_frame
