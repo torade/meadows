@@ -1,0 +1,33 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Actors/player.gd" id="1_player"]
+[ext_resource type="SpriteFrames" path="res://Resources/Player/cat_frames.tres" id="2_frames"]
+
+[sub_resource type="CircleShape2D" id="feet_shape"]
+radius = 4.0
+
+[node name="Player" type="CharacterBody2D" groups=["player"]]
+texture_filter = 1
+collision_layer = 2
+collision_mask = 1
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("1_player")
+
+[node name="Shadow" type="Polygon2D" parent="."]
+z_index = -1
+color = Color(0.16, 0.26, 0.18, 0.22)
+polygon = PackedVector2Array(-6, 0, -4, -2, 4, -2, 6, 0, 4, 2, -4, 2)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -5)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle_down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("feet_shape")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(2, 2)
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0
