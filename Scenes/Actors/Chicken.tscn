@@ -1,0 +1,52 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Actors/chicken.gd" id="1_chicken"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Enemy Chicken Sprites.png" id="2_texture"]
+
+[sub_resource type="CircleShape2D" id="feet"]
+radius = 5.0
+
+[sub_resource type="CircleShape2D" id="contact"]
+radius = 9.0
+
+[sub_resource type="CircleShape2D" id="hurt"]
+radius = 8.0
+
+[node name="Chicken" type="CharacterBody2D" groups=["chickens"]]
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+wall_min_slide_angle = 0.0
+texture_filter = 1
+script = ExtResource("1_chicken")
+
+[node name="Shadow" type="Polygon2D" parent="."]
+z_index = -1
+color = Color(0.16, 0.26, 0.18, 0.2)
+polygon = PackedVector2Array(-5, 0, -3, -2, 3, -2, 5, 0, 3, 2, -3, 2)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -5)
+texture = ExtResource("2_texture")
+hframes = 4
+vframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("feet")
+
+[node name="ContactArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea"]
+shape = SubResource("contact")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -4)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("hurt")

@@ -2,16 +2,47 @@
 
 Godot **4.7.1**, GDScript, 2D Compatibility renderer. No add-ons required.
 
-## Play Stage 1
+## Play Stage 2
 
 1. Import `project.godot` in Godot.
 2. Press **F6** with `Scenes/Main.tscn` open, or **F5** to run the project.
-3. Move with **WASD**, **arrow keys**, or a **gamepad's left stick**.
-4. Press **R** to return to the starting clearing.
+3. Find the **golden key inside the orchard** in the northwest.
+4. Cross the river at the bridge, reach the **old coop in the northeast**, and
+   interact with the door to finish the map. Eggs are optional.
 
-This is the exploration foundation, not the finished game. Combat, chickens,
-collectibles, hearts, exits, menus, audio, saves, and the other two levels are
-deliberately left for later stages. The old coop is only an exit landmark for now.
+| Action | Keyboard / mouse | Gamepad |
+| --- | --- | --- |
+| Move in eight directions | WASD or arrows | Left stick |
+| Aim | Mouse; movement direction if no mouse aiming | Right stick |
+| Fire (hold for repeated shots) | Left click or Space | Right trigger or right shoulder |
+| Use the exit when nearby | E | A / bottom face button |
+| Restart the whole attempt | R | Back / Select |
+| Select the focused retry button | Enter / Space / click | A / bottom face button |
+
+### Gameplay rules
+
+- The cat starts with **three hearts**. Chicken contact costs one heart and grants
+  **1.1 seconds of protection**, shown by blinking, plus a small collision-safe
+  knockback. Hearts do not regenerate automatically.
+- **Five chickens** patrol near their nests, chase visible nearby players, and
+  return home when the player escapes or leads them too far. A grid pathfinder
+  built from actual collision shapes routes them around fences and over the bridge.
+- Each chicken takes **two laser hits**. Lasers have unlimited ammunition, a short
+  firing cooldown, and a limited range. Solid terrain stops shots.
+- **Twenty eggs** can be collected once per attempt. There is no shop yet.
+- Picking up the key changes the objective and unlocks the coop. Stand in the
+  marked area just below its door and press the interaction button.
+- At zero hearts, a retry screen appears. Retrying rebuilds the **current map**
+  with three hearts, restored enemies and pickups, and zeroed time/eggs/kills.
+  R / Back performs the same full restart; it is no longer a free teleport.
+- The result screen shows time, eggs, defeated chickens, and surviving hearts.
+  Completion emits a summary including remaining hearts, ready for Stage 3's
+  level manager to carry into the next map.
+
+Only the first map exists at this stage. Completing it shows results and offers
+a replay; it does **not** load a nonexistent second map. Additional maps, saved
+records/unlocks, main/settings/pause menus, music/SFX, lighting, and shaders remain
+for the next stages. Results currently last only for the active attempt.
 
 ## First map
 
@@ -29,14 +60,22 @@ filtering and integer window scaling for crisp pixel art. The camera is zoomed
 ## Project layout
 
 - `Scenes/Main.tscn` — composes the level, player, and exploration HUD.
-- `Scenes/Actors/Player.tscn` — reusable cat, foot collider, animation, camera.
-- `Scripts/Actors/player.gd` — movement, facing, spawn placement, camera limits.
+- `Scripts/main.gd` — attempt lifecycle, inventory, combat wiring, and completion.
+- `Scenes/Actors/Player.tscn` — reusable cat, foot collider, blaster, animation, camera.
+- `Scripts/Actors/player.gd` — movement, aiming, firing, health, and camera limits.
+- `Scenes/Actors/Chicken.tscn` — animated enemy, foot collider, contact and laser hitboxes.
+- `Scripts/Actors/chicken.gd` — idle/patrol/chase/return/dead state machine.
+- `Scenes/Combat/Laser.tscn` — swept-ray projectile, with range and lifetime limits.
 - `Scenes/Levels/Level01.tscn` — terrain, bridge, fences, props, spawn marker.
-- `Scripts/Levels/base_level.gd` — level title, bounds, and spawn reference.
+- `Scenes/Levels/MeadowGameplay.tscn` — editable chicken, nest, egg, key, exit placements.
+- `Scripts/Levels/base_level.gd` — level metadata, collision-sampled navigation, and visibility.
+- `Scenes/Gameplay/` — reusable pickups and interactive exit.
 - `Resources/World/meadow_tiles.tres` — shared tile atlases and collision shapes.
 - `Resources/Player/cat_frames.tres` — four walking and four idle animations.
-- `Scenes/UI/ExplorationHUD.tscn` — level title and control hints.
+- `Scenes/UI/ExplorationHUD.tscn` — objectives, hearts, items, timer, hints, and result/retry UI.
 - `Tests/smoke_test.gd` — automated movement, collision, and map checks.
+- `Tests/gameplay_test.gd` — combat, AI, collectibles, death, restart, and completion checks.
+- `Tests/playthrough_test.gd` — full input-driven route with all enemies active.
 - `Tools/build_meadow.gd` — optional map-authoring tool; not used during play.
 
 ### Editing the map
@@ -46,6 +85,11 @@ props under `Props`. Keep `SpawnPoint` on clear ground and leave the bridge and
 orchard gate unobstructed. `WaterBackground` is decorative; `WaterCollisions`
 contains the solid water tiles. Remove a collision tile wherever a new crossing
 should be possible. Physics layers are named in Project Settings.
+
+Open `Scenes/Levels/MeadowGameplay.tscn` to edit gameplay placements independently
+of terrain. Keep chicken homes and collectible centers on clear ground. Moving a
+chicken should also move its matching nest sprite. Enemy navigation is rebuilt
+from the edited map automatically when an attempt begins.
 
 The initial scene was baked by the authoring tool so it does not regenerate
 when you play. **Do not rerun the tool after editing the map unless you intend
@@ -57,7 +101,9 @@ Using the path to your Godot executable in place of `godot`:
 
 ```text
 godot --headless --path . --editor --import
-godot --headless --path . --script Tests/smoke_test.gd
+godot --headless --path . --fixed-fps 60 --script Tests/smoke_test.gd
+godot --headless --path . --fixed-fps 60 --script Tests/gameplay_test.gd
+godot --headless --path . --fixed-fps 60 --script Tests/playthrough_test.gd
 godot --headless --path . --quit-after 120
 ```
 

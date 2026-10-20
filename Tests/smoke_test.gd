@@ -19,6 +19,10 @@ func _run() -> void:
 	root.add_child(game)
 	current_scene = game
 	player = game.get_node("Player") as CatPlayer
+	await game.ready_for_play
+	# Isolate geometry/controller regression checks from the new combat loop.
+	for chicken in game.get_node("Level01/Gameplay/Chickens").get_children():
+		chicken.active = false
 	await _settle()
 	var spawn := player.global_position
 	_check(spawn.is_equal_approx(Vector2(168, 536)), "Cat starts at the clearing marker")
@@ -73,16 +77,9 @@ func _run() -> void:
 	_check(camera_center.x <= 865.0 and camera_center.y <= 615.0,
 		"The camera does not reveal space beyond the lower map edges")
 
-	var reset_event := InputEventAction.new()
-	reset_event.action = &"reset_position"
-	reset_event.pressed = true
-	Input.parse_input_event(reset_event)
+	game.reset_player()
 	await _settle()
-	_check(player.global_position.is_equal_approx(spawn), "The reset action returns to the spawn")
-	reset_event = InputEventAction.new()
-	reset_event.action = &"reset_position"
-	reset_event.pressed = false
-	Input.parse_input_event(reset_event)
+	_check(player.global_position.is_equal_approx(spawn), "Spawn placement returns the cat to the clearing")
 	_check_map_connectivity()
 
 	print("Stage 1 checks: %d passed, %d failed." % [checks - failures, failures])

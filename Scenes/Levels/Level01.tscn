@@ -4,6 +4,7 @@
 [ext_resource type="TileSet" path="res://Resources/World/meadow_tiles.tres" id="2_gxsi4"]
 [ext_resource type="Texture2D" path="res://Assets/Objects/Basic_Grass_Biom_things.png" id="3_rkq7q"]
 [ext_resource type="Texture2D" path="res://Assets/Objects/Free_Chicken_House.png" id="4_gu1ye"]
+[ext_resource type="PackedScene" path="res://Scenes/Levels/MeadowGameplay.tscn" id="5_gameplay"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_d5jk2"]
 radius = 5.0
@@ -2371,3 +2372,5 @@ position = Vector2(168, 536)
 
 [node name="FutureExitPoint" type="Marker2D" parent="." unique_id=1723954768]
 position = Vector2(872, 168)
+
+[node name="Gameplay" parent="." instance=ExtResource("5_gameplay")]

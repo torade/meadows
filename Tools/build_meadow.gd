@@ -60,6 +60,10 @@ func _build() -> void:
 	exit_point.name = "FutureExitPoint"
 	exit_point.position = _cell_center(Vector2i(54, 10))
 	_attach(level, exit_point)
+	# Keep authored gameplay placements separate from the terrain rebuild.
+	var gameplay_scene := load("res://Scenes/Levels/MeadowGameplay.tscn") as PackedScene
+	var gameplay := gameplay_scene.instantiate()
+	_attach(level, gameplay)
 	var scene := PackedScene.new()
 	result = scene.pack(level)
 	if result == OK:

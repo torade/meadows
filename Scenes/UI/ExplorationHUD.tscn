@@ -1,7 +1,14 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/exploration_hud.gd" id="1_hud"]
 [ext_resource type="FontFile" path="res://Assets/fonts/pixelFont-7-8x14-sproutLands.ttf" id="2_font"]
+[ext_resource type="Texture2D" path="res://Assets/heart.png" id="3_heart"]
+[ext_resource type="Texture2D" path="res://Assets/Objects/Egg_item.png" id="4_egg"]
+[ext_resource type="Texture2D" path="res://Assets/KeyIcons.png" id="5_keys"]
+
+[sub_resource type="AtlasTexture" id="key_icon"]
+atlas = ExtResource("5_keys")
+region = Rect2(32, 0, 32, 32)
 
 [sub_resource type="StyleBoxFlat" id="panel_style"]
 bg_color = Color(0.12, 0.2, 0.17, 0.94)
@@ -15,11 +22,52 @@ corner_radius_top_right = 4
 corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
 
+[sub_resource type="StyleBoxFlat" id="button_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.32, 0.43, 0.28, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="button_hover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.4, 0.53, 0.32, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="button_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94, 0.83, 0.5, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
 [sub_resource type="Theme" id="hud_theme"]
 default_font = ExtResource("2_font")
 default_font_size = 14
 Label/colors/font_color = Color(0.95, 0.94, 0.78, 1)
 PanelContainer/styles/panel = SubResource("panel_style")
+Button/colors/font_color = Color(0.98, 0.96, 0.8, 1)
+Button/colors/font_hover_color = Color(1, 1, 0.9, 1)
+Button/colors/font_focus_color = Color(1, 1, 0.9, 1)
+Button/styles/normal = SubResource("button_normal")
+Button/styles/hover = SubResource("button_hover")
+Button/styles/pressed = SubResource("button_normal")
+Button/styles/focus = SubResource("button_focus")
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
@@ -40,7 +88,7 @@ layout_mode = 0
 offset_left = 12.0
 offset_top = 12.0
 offset_right = 282.0
-offset_bottom = 68.0
+offset_bottom = 88.0
 mouse_filter = 2
 
 [node name="Margin" type="MarginContainer" parent="Screen/TopPanel"]
@@ -64,6 +112,104 @@ text = "01 / THE QUIET FIELDS"
 [node name="LevelName" type="Label" parent="Screen/TopPanel/Margin/VBox"]
 layout_mode = 2
 text = "Meadow Crossing"
+
+[node name="Objective" type="Label" parent="Screen/TopPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.83, 0.51, 1)
+text = "Find the key in the orchard"
+
+[node name="StatsPanel" type="PanelContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -236.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 76.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="Screen/StatsPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="Screen/StatsPanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HealthRow" type="HBoxContainer" parent="Screen/StatsPanel/Margin/Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Hearts" type="HBoxContainer" parent="Screen/StatsPanel/Margin/Rows/HealthRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Heart1" type="TextureRect" parent="Screen/StatsPanel/Margin/Rows/HealthRow/Hearts"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart2" type="TextureRect" parent="Screen/StatsPanel/Margin/Rows/HealthRow/Hearts"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart3" type="TextureRect" parent="Screen/StatsPanel/Margin/Rows/HealthRow/Hearts"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Timer" type="Label" parent="Screen/StatsPanel/Margin/Rows/HealthRow"]
+layout_mode = 2
+text = "00:00"
+
+[node name="ItemRow" type="HBoxContainer" parent="Screen/StatsPanel/Margin/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="EggIcon" type="TextureRect" parent="Screen/StatsPanel/Margin/Rows/ItemRow"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_egg")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Eggs" type="Label" parent="Screen/StatsPanel/Margin/Rows/ItemRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "00 / 20"
+
+[node name="KeyIcon" type="TextureRect" parent="Screen/StatsPanel/Margin/Rows/ItemRow"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("key_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="KeyStatus" type="Label" parent="Screen/StatsPanel/Margin/Rows/ItemRow"]
+layout_mode = 2
+text = "No key"
 
 [node name="BottomPanel" type="PanelContainer" parent="Screen"]
 layout_mode = 1
@@ -94,9 +240,108 @@ mouse_filter = 2
 [node name="Controls" type="Label" parent="Screen/BottomPanel/Margin/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "WASD / arrows: move   R: reset"
+text = "WASD: move  Mouse: aim  Click/Space: fire"
 
 [node name="Status" type="Label" parent="Screen/BottomPanel/Margin/Row"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.76, 0.83, 0.51, 1)
-text = "STAGE 1 / EXPLORE"
+text = "E: door  R: retry"
+
+[node name="Banner" type="PanelContainer" parent="Screen"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -84.0
+offset_right = 240.0
+offset_bottom = -52.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="Screen/Banner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="Message" type="Label" parent="Screen/Banner/Margin"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "Find the orchard key, then reach the old coop."
+
+[node name="ResultOverlay" type="Control" parent="Screen"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Screen/ResultOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.11, 0.09, 0.8)
+
+[node name="Center" type="CenterContainer" parent="Screen/ResultOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Screen/ResultOverlay/Center"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Screen/ResultOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="Rows" type="VBoxContainer" parent="Screen/ResultOverlay/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Screen/ResultOverlay/Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.83, 0.5, 1)
+theme_override_font_sizes/font_size = 28
+text = "MEADOW CLEARED"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="Screen/ResultOverlay/Center/Panel/Margin/Rows"]
+layout_mode = 2
+text = "You found the key and reached the old coop."
+horizontal_alignment = 1
+
+[node name="Results" type="Label" parent="Screen/ResultOverlay/Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.83, 0.66, 1)
+text = "Time  00:00\nEggs  0 / 20\nChickens defeated  0 / 5\nHearts remaining  3 / 3"
+horizontal_alignment = 1
+
+[node name="Footnote" type="Label" parent="Screen/ResultOverlay/Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.83, 0.51, 1)
+text = "Next maps arrive in Stage 3."
+horizontal_alignment = 1
+
+[node name="RetryButton" type="Button" parent="Screen/ResultOverlay/Center/Panel/Margin/Rows"]
+layout_mode = 2
+text = "PLAY AGAIN"
