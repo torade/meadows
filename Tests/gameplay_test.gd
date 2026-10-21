@@ -26,6 +26,7 @@ func _run() -> void:
 	root.add_child(game)
 	current_scene = game
 	await game.ready_for_play
+	await _ack_instructions()
 	_refresh_references()
 	_freeze_chickens()
 	_check(game.phase == game.Phase.PLAYING, "The attempt starts in the playing state")
@@ -216,6 +217,15 @@ func _freeze_chickens() -> void:
 func _place(position: Vector2) -> void:
 	player.place_at(position)
 	await _wait(4)
+	if game.hud.instruction_overlay.visible:
+		await _ack_instructions()
+		_freeze_chickens()
+
+
+func _ack_instructions() -> void:
+	if game.hud.instruction_overlay.visible:
+		game.hud.ok_button.pressed.emit()
+		await game.hud.instructions_acknowledged
 
 
 func _wait(frames: int) -> void:
@@ -245,6 +255,7 @@ func _restart_with_input() -> void:
 	game = current_scene as Node2D
 	if game.phase == game.Phase.LOADING:
 		await game.ready_for_play
+	await _ack_instructions()
 	_refresh_references()
 	_freeze_chickens()
 	_check(game.get_instance_id() != old_id, "Restart input reloads the actual level scene")

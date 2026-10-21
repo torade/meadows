@@ -26,6 +26,8 @@ func _ready() -> void:
 		sprite.scale = Vector2(0.5, 0.5)
 	else:
 		sprite.texture = EGG_TEXTURE
+		sprite.scale = Vector2(0.7, 0.7)
+		$Shadow.scale = Vector2(0.7, 0.7)
 	body_entered.connect(collect)
 	queue_redraw()
 

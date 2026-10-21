@@ -4,15 +4,20 @@ extends Node
 ## Session selection/hearts are intentionally not a mid-level save system.
 
 signal progress_changed
+signal settings_changed
 
 const SAVE_VERSION := 1
 const DEFAULT_PATH := "user://meadows_save.json"
+const DEFAULT_SETTINGS := {
+	"master_volume": 0.8, "music_volume": 0.7, "sfx_volume": 1.0,
+	"chicken_volume": 0.8, "chicken_death_volume": 0.8,
+}
 
 var save_path: String = DEFAULT_PATH
 var writes_enabled: bool = true
 var unlocked_level: int = 1
 var records: Dictionary = {}
-var settings: Dictionary = {"music_volume": 1.0, "sfx_volume": 1.0}
+var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
 var selected_level: int = 1
 var entry_hearts: int = 3
 var last_notice: String = ""
@@ -39,12 +44,13 @@ func use_memory_storage() -> void:
 	# Integration tests must call this before completing any real level.
 	writes_enabled = false
 	_reset_data()
+	settings_changed.emit()
 
 
 func _reset_data() -> void:
 	unlocked_level = 1
 	records = {}
-	settings = {"music_volume": 1.0, "sfx_volume": 1.0}
+	settings = DEFAULT_SETTINGS.duplicate()
 	selected_level = 1
 	entry_hearts = 3
 	last_notice = ""
@@ -69,6 +75,14 @@ func begin_level(id: int, hearts: int = 3) -> bool:
 
 func get_record(id: int) -> Dictionary:
 	return (records.get(str(id), {}) as Dictionary).duplicate(true)
+
+
+func set_volume(key: String, value: float) -> bool:
+	if not DEFAULT_SETTINGS.has(key) or not is_finite(value):
+		return false
+	settings[key] = clampf(value, 0.0, 1.0)
+	settings_changed.emit()
+	return true
 
 
 func record_completion(id: int, summary: Dictionary) -> bool:
@@ -129,6 +143,7 @@ func save_progress() -> bool:
 func load_progress() -> bool:
 	_reset_data()
 	if not FileAccess.file_exists(save_path) and not FileAccess.file_exists(save_path + ".bak"):
+		settings_changed.emit()
 		return true
 	var data := _read_save(save_path)
 	primary_valid = not data.is_empty()
@@ -138,6 +153,7 @@ func load_progress() -> bool:
 			last_notice = "Records recovered from the backup save."
 	if data.is_empty():
 		last_notice = "Save unreadable. Starting fresh; original files were left untouched."
+		settings_changed.emit()
 		return false
 	unlocked_level = _safe_integer(data["unlocked_level"], 1, LevelCatalog.COUNT)
 	var stored_records: Dictionary = data.get("records", {})
@@ -167,9 +183,10 @@ func load_progress() -> bool:
 	var stored_settings: Variant = data.get("settings", {})
 	if stored_settings is Dictionary:
 		for key in settings:
-			var value: Variant = stored_settings.get(key, 1.0)
+			var value: Variant = stored_settings.get(key, DEFAULT_SETTINGS[key])
 			if _is_number(value):
 				settings[key] = clampf(float(value), 0.0, 1.0)
+	settings_changed.emit()
 	return true
 
 
@@ -226,5 +243,5 @@ func _faster_run(a: Dictionary, b: Dictionary) -> bool:
 
 
 func _save_failed() -> bool:
-	last_notice = "Could not save records. Progress remains available until you close the game."
+	last_notice = "Could not save progress/settings. Changes remain available until you close the game."
 	return false

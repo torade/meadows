@@ -20,6 +20,7 @@ func _run() -> void:
 	root.add_child(game)
 	current_scene = game
 	await game.ready_for_play
+	await _ack_instructions()
 	for id in range(1, LevelCatalog.COUNT + 1):
 		player = game.get_node("Player") as CatPlayer
 		level = game.level
@@ -58,6 +59,7 @@ func _run() -> void:
 			game = current_scene as Node2D
 			if game.phase == game.Phase.LOADING:
 				await game.ready_for_play
+			await _ack_instructions()
 	print("PASS: Entire campaign completed with all enemies active and no teleports.")
 	_release_input()
 	game.queue_free()
@@ -72,6 +74,9 @@ func _walk_to(destination: Vector2) -> bool:
 	var index := 0
 	for frame in 5000:
 		await physics_frame
+		if game.phase == game.Phase.INSTRUCTIONS:
+			_release_input()
+			await _ack_instructions()
 		if game.phase != game.Phase.PLAYING:
 			_release_input()
 			return false
@@ -107,6 +112,12 @@ func _aim_and_fire() -> void:
 	else:
 		_set_vector("aim", Vector2.ZERO)
 		Input.action_release("fire")
+
+
+func _ack_instructions() -> void:
+	if game.hud.instruction_overlay.visible:
+		game.hud.ok_button.pressed.emit()
+		await game.hud.instructions_acknowledged
 
 
 func _set_vector(prefix: String, value: Vector2) -> void:

@@ -17,6 +17,7 @@ enum State { IDLE, PATROL, CHASE, RETURN, DEAD }
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var contact_area: Area2D = $ContactArea
+@onready var cluck: AudioStreamPlayer2D = $Cluck
 
 var state: State = State.IDLE
 var health: int = 2
@@ -31,11 +32,16 @@ var animation_time: float = 0.0
 var flash_left: float = 0.0
 var path := PackedVector2Array()
 var path_index: int = 0
+var cluck_wait: float = 0.0
+var clucks_triggered: int = 0
+var audio_rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	health = max_health
 	home = global_position
+	audio_rng.seed = hash(home)
+	cluck_wait = audio_rng.randf_range(0.4, 2.8)
 
 
 func initialize(target: CatPlayer, current_level: GameLevel) -> void:
@@ -53,6 +59,7 @@ func _physics_process(delta: float) -> void:
 	repath_left -= delta
 	animation_time += delta
 	var player_distance := global_position.distance_to(player.global_position)
+	_tick_cluck(delta, player_distance)
 	var home_distance := global_position.distance_to(home)
 	if state in [State.IDLE, State.PATROL]:
 		if player.controls_enabled and player_distance < detection_radius:
@@ -108,6 +115,23 @@ func _follow(destination: Vector2, speed: float) -> bool:
 	return false
 
 
+func _tick_cluck(delta: float, player_distance: float) -> void:
+	if cluck.playing:
+		return
+	cluck_wait -= delta
+	if cluck_wait <= 0.0:
+		cluck_wait = audio_rng.randf_range(1.5, 3.5)
+		if player_distance < cluck.max_distance:
+			cluck.pitch_scale = audio_rng.randf_range(0.96, 1.04)
+			clucks_triggered += 1
+			if AudioServer.get_driver_name() != "Dummy":
+				cluck.play()
+
+
+func set_audio_paused(paused: bool) -> void:
+	cluck.stream_paused = paused
+
+
 func _change_state(next: State) -> void:
 	state = next
 	repath_left = 0.0
@@ -125,6 +149,7 @@ func take_damage(amount: int = 1) -> void:
 	if health <= 0:
 		state = State.DEAD
 		active = false
+		cluck.stop()
 		set_deferred("collision_layer", 0)
 		defeated.emit(global_position)
 		queue_free()

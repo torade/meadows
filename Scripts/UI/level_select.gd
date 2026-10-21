@@ -1,6 +1,11 @@
 extends Control
 ## Keyboard/mouse/gamepad level picker, with persistent bests and per-map TOP 10.
 
+signal back_requested
+signal level_requested(id: int)
+
+@export var embedded: bool = false
+
 const GOLD := Color(0.94, 0.83, 0.5)
 const SOFT_GREEN := Color(0.76, 0.83, 0.61)
 
@@ -8,6 +13,8 @@ const SOFT_GREEN := Color(0.76, 0.83, 0.61)
 @onready var notice: Label = $Margin/Rows/Notice
 @onready var records_overlay: Control = $RecordsOverlay
 @onready var progress: ProgressStore = get_node("/root/Progress")
+@onready var audio: GameAudioController = GameAudioController.get_or_create(get_tree())
+@onready var settings_panel: AudioSettingsPanel = $SettingsPanel
 
 var play_buttons: Array[Button] = []
 var records_buttons: Array[Button] = []
@@ -16,17 +23,62 @@ var previous_focus: Control
 
 
 func _ready() -> void:
+	audio.set_gameplay_active(false)
+	$SettingsButton.pressed.connect(open_audio_settings)
+	$BackButton.visible = embedded
+	$BackButton.pressed.connect(func() -> void: back_requested.emit())
+	if embedded:
+		$Margin/Rows/Help.text = "Browsing keeps your attempt paused. PLAY starts a fresh attempt."
+	settings_panel.closed.connect(_on_settings_closed)
+	refresh_levels()
+	$RecordsOverlay/Center/Panel/Margin/Rows/Close.pressed.connect(close_records)
+	if not embedded:
+		focus_default()
+
+
+func refresh_levels() -> void:
+	# Embedded pickers outlive a clear: rebuild so new unlocks/bests are not stale.
+	for card in cards.get_children():
+		card.free()
+	play_buttons.clear()
+	records_buttons.clear()
 	for id in range(1, LevelCatalog.COUNT + 1):
 		cards.add_child(_make_card(id))
 	notice.text = progress.last_notice
 	notice.visible = not notice.text.is_empty()
-	$RecordsOverlay/Center/Panel/Margin/Rows/Close.pressed.connect(close_records)
+
+
+func focus_default() -> void:
+	var controls: Array[Control] = []
+	for index in play_buttons.size():
+		if not play_buttons[index].disabled:
+			controls.append(play_buttons[index])
+		if not records_buttons[index].disabled:
+			controls.append(records_buttons[index])
+	controls.append($SettingsButton)
+	if embedded:
+		controls.append($BackButton)
+	for index in controls.size():
+		var before := controls[(index - 1 + controls.size()) % controls.size()]
+		var after := controls[(index + 1) % controls.size()]
+		for property in ["focus_neighbor_left", "focus_neighbor_top", "focus_previous"]:
+			controls[index].set(property, before.get_path())
+		for property in ["focus_neighbor_right", "focus_neighbor_bottom", "focus_next"]:
+			controls[index].set(property, after.get_path())
 	play_buttons[progress.unlocked_level - 1].grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if records_overlay.visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("level_select")):
+	if not is_visible_in_tree() or event.is_echo():
+		return
+	if event.is_action_pressed("audio_settings") and not records_overlay.visible:
+		open_audio_settings()
+		get_viewport().set_input_as_handled()
+	elif records_overlay.visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("level_select")):
 		close_records()
+		get_viewport().set_input_as_handled()
+	elif embedded and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("level_select")):
+		back_requested.emit()
 		get_viewport().set_input_as_handled()
 
 
@@ -80,7 +132,12 @@ func _make_card(id: int) -> PanelContainer:
 
 
 func start_level(id: int) -> void:
-	if starting or records_overlay.visible or not progress.begin_level(id, 3):
+	if starting or records_overlay.visible or settings_panel.visible or not progress.is_unlocked(id):
+		return
+	if embedded:
+		level_requested.emit(id)
+		return
+	if not progress.begin_level(id, 3):
 		return
 	starting = true
 	call_deferred("_enter_game")
@@ -122,6 +179,16 @@ func close_records() -> void:
 		previous_focus.grab_focus()
 	else:
 		play_buttons[0].grab_focus()
+
+
+func open_audio_settings() -> void:
+	if not starting and not records_overlay.visible:
+		settings_panel.open()
+
+
+func _on_settings_closed(_saved: bool) -> void:
+	notice.text = progress.last_notice
+	notice.visible = not notice.text.is_empty()
 
 
 func _label(text: String, color: Color = Color(0.95, 0.94, 0.78)) -> Label:

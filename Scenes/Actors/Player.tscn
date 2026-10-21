@@ -27,6 +27,8 @@ animation = &"idle_down"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("feet_shape")
 
+[node name="AudioListener2D" type="AudioListener2D" parent="."]
+
 [node name="Blaster" type="Node2D" parent="."]
 position = Vector2(0, -5)
 rotation = 1.5707964

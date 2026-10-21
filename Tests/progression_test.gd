@@ -110,7 +110,8 @@ func _run() -> void:
 	back.pressed = true
 	Input.parse_input_event(back)
 	await _wait(8)
-	_check(current_scene is Control and int(progress.get_record(2)["clears"]) == clears_before, "Leaving an unfinished attempt does not create a record")
+	_check(current_scene == game and game.phase == game.Phase.PAUSED and int(progress.get_record(2)["clears"]) == clears_before, "Esc pauses the unfinished attempt without creating a record")
+	Input.action_release("level_select")
 	_test_disk_saves()
 	print("Stage 3 checks: %d passed, %d failed." % [checks - failures, failures])
 	current_scene.queue_free()
@@ -163,6 +164,10 @@ func _complete_current_map() -> void:
 			key_position = pickup.global_position
 	game.player.place_at(key_position)
 	await _wait(4)
+	if game.hud.instruction_overlay.visible:
+		game.hud.ok_button.pressed.emit()
+		await game.hud.instructions_acknowledged
+		_freeze_enemies()
 	game.player.place_at(game.exit.global_position)
 	await _wait(4)
 	var event := InputEventAction.new()
@@ -182,6 +187,9 @@ func _wait_for_game() -> void:
 		return
 	if game.phase == game.Phase.LOADING:
 		await game.ready_for_play
+	if game.hud.instruction_overlay.visible:
+		game.hud.ok_button.pressed.emit()
+		await game.hud.instructions_acknowledged
 
 
 func _freeze_enemies() -> void:

@@ -21,6 +21,8 @@ func _run() -> void:
 	current_scene = game
 	player = game.get_node("Player") as CatPlayer
 	await game.ready_for_play
+	game.hud.ok_button.pressed.emit()
+	await game.hud.instructions_acknowledged
 	# Isolate geometry/controller regression checks from the new combat loop.
 	for chicken in game.get_node("Level01/Gameplay/Chickens").get_children():
 		chicken.active = false

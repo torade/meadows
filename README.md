@@ -9,12 +9,21 @@ Godot **4.7.1**, GDScript, 2D Compatibility renderer. No add-ons required.
 3. Choose **PLAY**, collect the golden key, and interact with the coop door to
    finish the map. Eggs are optional.
 4. Choose **NEXT LEVEL** to continue with your surviving hearts, or return to
-   **LEVEL SELECT** to replay an unlocked map. Clearing level three wins the game.
+   **LEVELS** to replay an unlocked map. Clearing level three wins the game.
 5. Finished maps show their best time, highest egg count, clear count, and **TOP 10**.
 
 The game opens **maximized in a normal window**, not fullscreen. You can restore
 or resize it using the title-bar controls. If Godot embeds the game inside the
 editor, pop the preview out into its own window to use the larger window size.
+
+Each map's mission instructions stay on screen until you click **OK** (or use
+Enter / Space / gamepad A on the focused button). They then fade out over 0.25
+seconds. Key-found route instructions work the same way. Gameplay, projectiles,
+damage protection, and the level timer are paused while reading and fading.
+Only the small level-name/status panels and compact **VOL** / **MENU** buttons remain during exploration; controls
+are shown in the instruction card rather than a permanent full-width HUD strip.
+Gameplay HUD text is reduced from 14 to 10, with smaller icons and panel padding.
+Brief damage notifications and nearby-door prompts still appear when relevant.
 
 | Action | Keyboard / mouse | Gamepad |
 | --- | --- | --- |
@@ -23,7 +32,8 @@ editor, pop the preview out into its own window to use the larger window size.
 | Fire (hold for repeated shots) | Left click or Space | Right trigger or right shoulder |
 | Use the exit when nearby | E | A / bottom face button |
 | Restart the whole attempt | R | Back / Select |
-| Return to level select (abandons the attempt) | Esc | Start |
+| Open / close the pause menu | Esc / MENU button | Start |
+| Audio settings (pauses gameplay) | F1 / VOL button | Y / top face button |
 | Select the focused retry button | Enter / Space / click | A / bottom face button |
 | Navigate menu buttons | Arrows / Tab | D-pad / left stick |
 
@@ -38,6 +48,8 @@ editor, pop the preview out into its own window to use the larger window size.
 - Chickens take **two laser hits** in levels one and two, **three** in level three.
   Lasers have unlimited ammunition, a short
   firing cooldown, and a limited range. Solid terrain stops shots.
+- Chicken sprites and shadows are **10% larger**, and world egg sprites/shadows
+  are **30% smaller**. Foot colliders, hitboxes, and pickup radii are unchanged.
 - Eggs can be collected once per attempt: **20 / 24 / 28** across the three maps.
   There is no shop or spendable egg bank yet; records track eggs per completed run.
 - Picking up the key changes the objective and unlocks the coop. Stand in the
@@ -50,9 +62,62 @@ editor, pop the preview out into its own window to use the larger window size.
 - **NEXT LEVEL** carries your remaining hearts forward. Starting/replaying from
   level select always gives three hearts. Retrying never sends you to level one.
 
-All three maps and the campaign victory screen now work. Settings/pause menus,
-music/SFX, adaptive music, lighting, and shaders remain for the next stages.
-The save schema already preserves music/SFX volume values for the settings UI.
+All three maps, the campaign victory screen, positional chicken audio, background
+music, saved audio settings, and the pause menu now work. Adaptive music,
+lighting, and shaders remain for the next stages.
+
+## Pause and navigation
+
+During a level, **Esc**, gamepad **Start**, or **MENU** opens a menu with exactly
+three actions:
+
+- **Settings** opens the existing saved audio controls. Closing them returns to
+  the pause menu, keeping gameplay and music paused.
+- **Levels** shows the same campaign cards, locks, records, and TOP 10 as the
+  launch screen. Browsing does not discard the current attempt. **BACK TO MENU**
+  or Esc / gamepad B returns to the pause menu; **PLAY** deliberately starts the
+  selected map fresh with three hearts. Newly earned unlocks/records refresh here.
+- **Resume** continues the current level without reloading. Pressing **Esc again**
+  (or Start / B) does the same thing from the pause menu.
+
+Player/enemy movement, lasers, damage protection, the record timer, music, and
+ongoing sound effects pause throughout navigation. Your position, hearts, eggs,
+key, and enemies remain unchanged. Instruction cards still require OK; returning
+from pause never skips them. Results remain results rather than resuming a
+finished attempt. Their explicit **LEVELS** button opens the main picker.
+
+Esc goes back one screen at a time: settings/rankings → levels (if opened there)
+→ pause menu → current level. The direct **VOL / F1 / Y** shortcut still returns
+to the screen that opened it. Keyboard/gamepad focus stays within each modal.
+
+## Audio and settings
+
+- `Assets/Audio/chicken.wav` plays as occasional calls from each chicken, with
+  staggered timing and a slight pitch variation. Calls fade with distance and are
+  silent beyond **160 world pixels** (10 tiles). The listener follows the cat,
+  even when the camera reaches an edge of the map.
+- `Assets/Audio/chicken_die.wav` plays once at the kill location when a chicken
+  dies. It belongs to the level's effects container rather than the deleted
+  chicken, so the recording is not cut off. It has a longer positional range.
+- `Assets/Audio/flowerbed_fields_background.wav` loops during active gameplay.
+  Its persistent player **pauses**, rather than restarts, in level selection,
+  the pause menu, settings, instruction cards, and results. Continuing play resumes the same track.
+- The two chicken recordings are imported as mono one-shots for spatial playback;
+  the music retains stereo and is imported as a loop. **Original WAV files are
+  not modified.** Base gains compensate for the very quiet cluck and much louder
+  death recording. A master limiter protects against overlapping peaks.
+
+Open **SETTINGS** in the level picker, or use the compact **VOL** button / **F1** /
+gamepad **Y** during play. The panel provides **Master**, **Background music**,
+**All sound effects**, **Chicken calls**, and **Chicken deaths** sliders. Changes
+apply immediately; **SAVE & CLOSE** (or Esc / gamepad B) saves them to the existing
+progress file. Master scales all audio; All sound effects scales both chicken
+categories. Zero percent truly mutes a category. Keyboard arrows, D-pad, and mouse
+input all work. Gameplay and its timer are paused while adjusting settings.
+
+Fresh-save defaults are Master 80%, music 70%, SFX 100%, calls 80%, and deaths 80%.
+Existing saved music/SFX preferences are preserved, with defaults supplied only
+for new categories. Audio bus routing is editable in `default_bus_layout.tres`.
 
 ## Campaign and difficulty
 
@@ -117,6 +182,9 @@ There is no motion-blur effect. The Compatibility renderer supports the planned
 - `Scenes/UI/LevelSelect.tscn` — launch screen, map locks, best records, and TOP 10 overlay.
 - `Scripts/Progress/level_catalog.gd` — ordered map definitions and difficulty descriptions.
 - `Scripts/Progress/progress_store.gd` — `Progress` autoload; validated atomic saves and session selection.
+- `Scripts/Audio/game_audio.gd` — `GameAudio` autoload; persistent music, mixer volumes, and death cues.
+- `Scenes/UI/AudioSettings.tscn` — reusable, saved volume panel for menus and gameplay.
+- `default_bus_layout.tres` — Master, Music, SFX, ChickenCalls, and ChickenDeaths buses.
 - `Scenes/Actors/Player.tscn` — reusable cat, foot collider, blaster, animation, camera.
 - `Scripts/Actors/player.gd` — movement, aiming, firing, health, and camera limits.
 - `Scenes/Actors/Chicken.tscn` — animated enemy, foot collider, contact and laser hitboxes.
@@ -135,6 +203,9 @@ There is no motion-blur effect. The Compatibility renderer supports the planned
 - `Tests/gameplay_test.gd` — combat, AI, collectibles, death, restart, and completion checks.
 - `Tests/playthrough_test.gd` — full three-map input-driven campaign with all enemies active.
 - `Tests/progression_test.gd` — all-map connectivity, unlocks, transitions, menus, and disk save/recovery.
+- `Tests/presentation_test.gd` — sprite proportions, compact HUD, real GUI OK clicks, fade, and reading-time pause checks.
+- `Tests/audio_test.gd` — spatial cues, music pause/resume, live sliders, input, saved volumes, and older-save compatibility.
+- `Tests/pause_test.gd` — real MENU/Esc input, preserved attempts, nested settings/levels/rankings, focus, and results.
 - `Tools/build_meadow.gd` — optional map-authoring tool; not used during play.
 - `Tools/build_later_levels.gd` — optional authoring tool for levels two and three only.
 
@@ -169,12 +240,20 @@ godot --headless --path . --fixed-fps 60 --script Tests/smoke_test.gd
 godot --headless --path . --fixed-fps 60 --script Tests/gameplay_test.gd
 godot --headless --path . --fixed-fps 60 --script Tests/playthrough_test.gd
 godot --headless --path . --fixed-fps 60 --script Tests/progression_test.gd
+godot --headless --path . --fixed-fps 60 --script Tests/presentation_test.gd
+godot --headless --path . --fixed-fps 60 --script Tests/audio_test.gd
+godot --headless --path . --fixed-fps 60 --script Tests/pause_test.gd
 godot --headless --path . --quit-after 120
 ```
 
 Tests install an in-memory progress store; save/recovery tests use a uniquely
 named directory under `%LOCALAPPDATA%\Temp\opencode`. They never write gameplay
 results to your real save file or unlock your real campaign.
+
+Audio/settings tests also use isolated saves. Headless tests exercise transport
+state without starting inaudible WAV voices on Godot's Dummy audio driver. To
+exercise actual playback and view the panel, run `Tests/audio_test.gd` without
+`--headless`; optional `-- --capture-dir=<folder>` saves rendered UI previews.
 
 The optional, destructive first-map rebuild command is:
 
