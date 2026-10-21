@@ -186,8 +186,8 @@ world_bounds = Rect2i(0, 0, 1280, 832)
 level_number = 3
 key_hint = "inside the northeast courtyard"
 initial_objective = "Find the northern courtyard key"
-intro_message = "Follow the bridges north. The courtyard key opens the final coop."
-key_found_message = "Key found! Head back south, then cross east to the final coop."
+intro_message = "Follow the bridges north. The courtyard key opens the eastern coop."
+key_found_message = "Key found! Head back south, then cross east to the coop."
 
 [node name="WaterBackground" type="TileMapLayer" parent="." unique_id=526876048]
 z_index = -20

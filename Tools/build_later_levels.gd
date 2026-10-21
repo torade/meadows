@@ -44,8 +44,8 @@ const MAPS: Array[Dictionary] = [{
 	"homes": [Vector2i(23, 44), Vector2i(32, 40), Vector2i(32, 31), Vector2i(21, 28), Vector2i(18, 21), Vector2i(30, 12), Vector2i(54, 16), Vector2i(64, 12), Vector2i(60, 36)],
 	"speed": 68.0, "detection": 112.0, "health": 3,
 	"hint": "inside the northeast courtyard", "objective": "Find the northern courtyard key",
-	"intro": "Follow the bridges north. The courtyard key opens the final coop.",
-	"key_message": "Key found! Head back south, then cross east to the final coop.",
+	"intro": "Follow the bridges north. The courtyard key opens the eastern coop.",
+	"key_message": "Key found! Head back south, then cross east to the coop.",
 }]
 
 var config: Dictionary
@@ -62,12 +62,17 @@ func _initialize() -> void:
 
 
 func _build() -> void:
-	for id in [2, 3]:
-		if FileAccess.file_exists("res://Scenes/Levels/Level%02d.tscn" % id) and not OS.get_cmdline_user_args().has("--overwrite"):
+	_build_maps(MAPS)
+
+
+func _build_maps(maps: Array[Dictionary]) -> void:
+	for map_config in maps:
+		var id: int = map_config["id"]
+		if (FileAccess.file_exists("res://Scenes/Levels/Level%02d.tscn" % id) or FileAccess.file_exists("res://Scenes/Levels/Gameplay%02d.tscn" % id)) and not OS.get_cmdline_user_args().has("--overwrite"):
 			push_error("Map already exists. Back up edits and pass -- --overwrite to rebuild.")
 			quit(1)
 			return
-	for map_config in MAPS:
+	for map_config in maps:
 		config = map_config
 		paths = {}
 		occupied = {}
@@ -85,6 +90,7 @@ func _build() -> void:
 		level.set("initial_objective", config["objective"])
 		level.set("intro_message", config["intro"])
 		level.set("key_found_message", config["key_message"])
+		level.set("nighttime", config.get("nighttime", false))
 		_build_terrain()
 		_build_fences()
 		_build_props()
@@ -121,6 +127,7 @@ func _build_paths_and_reservations() -> void:
 	var important: Array = config["eggs"].duplicate()
 	important.append_array(config["homes"])
 	important.append(config["key"])
+	important.append_array(config.get("torches", []))
 	for cell in important:
 		for y in range(-1, 2):
 			for x in range(-1, 2):

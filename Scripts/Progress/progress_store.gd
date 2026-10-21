@@ -180,6 +180,8 @@ func load_progress() -> bool:
 		for run in runs:
 			best_eggs = maxi(best_eggs, int(run["eggs"]))
 		records[str(id)] = {"clears": clears, "best_time": float(runs[0]["time"]), "best_eggs": best_eggs, "runs": runs}
+		# Existing three-map campaign saves unlock the new night map after a clear.
+		unlocked_level = maxi(unlocked_level, mini(id + 1, LevelCatalog.COUNT))
 	var stored_settings: Variant = data.get("settings", {})
 	if stored_settings is Dictionary:
 		for key in settings:

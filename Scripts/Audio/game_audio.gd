@@ -4,6 +4,9 @@ extends Node
 
 const MUSIC_STREAM = preload("res://Assets/Audio/flowerbed_fields_background.wav")
 const DEATH_STREAM = preload("res://Assets/Audio/chicken_die.wav")
+const MUSIC_SPEED_BY_HEARTS := {1: 1.20, 2: 1.10, 3: 1.0}
+# A full 3-to-1-heart change takes two seconds, without restarting the recording.
+const MUSIC_SPEED_CHANGE_PER_SECOND := 0.10
 const BUS_SETTINGS := {
 	"master_volume": &"Master", "music_volume": &"Music", "sfx_volume": &"SFX",
 	"chicken_volume": &"ChickenCalls", "chicken_death_volume": &"ChickenDeaths",
@@ -14,6 +17,7 @@ var music: AudioStreamPlayer
 var gameplay_active: bool = false
 var music_started: bool = false
 var music_start_count: int = 0
+var target_music_speed: float = 1.0
 
 
 static func get_or_create(tree: SceneTree) -> GameAudioController:
@@ -40,6 +44,18 @@ func _ready() -> void:
 	# The recordings differ greatly in level. These trims precede the user sliders.
 	music.volume_db = -8.0
 	add_child(music)
+
+
+func _process(delta: float) -> void:
+	if gameplay_active:
+		music.pitch_scale = move_toward(music.pitch_scale, target_music_speed, MUSIC_SPEED_CHANGE_PER_SECOND * delta)
+
+
+func set_player_health(hearts: int, reset_transition: bool = false) -> void:
+	target_music_speed = MUSIC_SPEED_BY_HEARTS[clampi(hearts, 1, 3)]
+	if reset_transition:
+		# A new attempt must not inherit the previous attempt's danger intensity.
+		music.pitch_scale = target_music_speed
 
 
 func set_gameplay_active(active: bool) -> void:

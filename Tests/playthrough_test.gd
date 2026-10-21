@@ -1,5 +1,5 @@
 extends SceneTree
-## Completes all three maps using movement/aim/fire/interaction input only.
+## Completes all four maps using movement/aim/fire/interaction input only.
 ## No teleporting, disabling enemies, damage overrides, or inventory injection.
 ## Godot --headless --path . --fixed-fps 60 --script Tests/playthrough_test.gd
 
@@ -96,7 +96,8 @@ func _walk_to(destination: Vector2) -> bool:
 
 func _aim_and_fire() -> void:
 	var nearest: EnemyChicken = null
-	var distance := 180.0
+	# Do not give the bot knowledge of night enemies outside its torchlit area.
+	var distance := 140.0 if level.nighttime else 180.0
 	for child in game.gameplay.get_node("Chickens").get_children():
 		var chicken := child as EnemyChicken
 		if chicken.state == EnemyChicken.State.DEAD:
@@ -142,7 +143,7 @@ func _release_input() -> void:
 
 func _fail(message: String) -> void:
 	_release_input()
-	push_error(message + " Position: " + str(player.global_position))
+	push_error(message + " Position: %s, hearts: %d, phase: %s, defeated: %d" % [player.global_position, player.health, game.phase, game.defeated_chickens])
 	game.queue_free()
 	await process_frame
 	quit(1)

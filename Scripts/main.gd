@@ -8,7 +8,7 @@ enum Phase { LOADING, PLAYING, INSTRUCTIONS, SETTINGS, PAUSED, LEVELS, DEAD, COM
 
 const LASER_SCENE = preload("res://Scenes/Combat/Laser.tscn")
 
-@export_range(0, 3) var level_id: int = 0
+@export_range(0, 4) var level_id: int = 0
 
 var level: GameLevel
 var gameplay: Node2D
@@ -50,6 +50,7 @@ func _ready() -> void:
 		return
 	level = scene.instantiate() as GameLevel
 	add_child(level)
+	level.environment.configure_player(player)
 	gameplay = level.get_node("Gameplay") as Node2D
 	exit = gameplay.get_node("Exit") as MeadowExit
 	player.set_camera_bounds(level.world_bounds)
@@ -115,6 +116,7 @@ func _on_instructions_acknowledged() -> void:
 
 
 func _set_simulation_active(active: bool) -> void:
+	level.environment.set_active(active)
 	player.controls_enabled = active
 	player.set_physics_process(active)
 	player.velocity = Vector2.ZERO
@@ -277,6 +279,7 @@ func _on_shot_fired(origin: Vector2, direction: Vector2) -> void:
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	hud.set_health(current, maximum)
+	audio.set_player_health(current, phase == Phase.LOADING)
 	if phase == Phase.PLAYING and current > 0:
 		hud.show_message("Ouch! You are briefly protected. Keep moving!", 2.0)
 

@@ -9,7 +9,7 @@ signal level_requested(id: int)
 const GOLD := Color(0.94, 0.83, 0.5)
 const SOFT_GREEN := Color(0.76, 0.83, 0.61)
 
-@onready var cards: HBoxContainer = $Margin/Rows/Cards
+@onready var cards: GridContainer = $Margin/Rows/Scroll/Cards
 @onready var notice: Label = $Margin/Rows/Notice
 @onready var records_overlay: Control = $RecordsOverlay
 @onready var progress: ProgressStore = get_node("/root/Progress")
@@ -99,7 +99,7 @@ func _make_card(id: int) -> PanelContainer:
 	rows.add_child(_label("%02d / %s" % [id, info["difficulty"]], GOLD))
 	rows.add_child(_label(info["title"]))
 	var description := _label(info["description"], SOFT_GREEN)
-	description.custom_minimum_size = Vector2(156, 42)
+	description.custom_minimum_size = Vector2(240, 28)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(description)
 	var best_text := "Best time  --:--\nMost eggs  -- / %d\nClears  0" % int(info["eggs"])
@@ -118,6 +118,7 @@ func _make_card(id: int) -> PanelContainer:
 	play.disabled = not unlocked
 	play.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	play.pressed.connect(start_level.bind(id))
+	play.focus_entered.connect(_reveal_card.bind(play))
 	actions.add_child(play)
 	play_buttons.append(play)
 	var records_button := Button.new()
@@ -126,9 +127,21 @@ func _make_card(id: int) -> PanelContainer:
 	records_button.disabled = record.is_empty()
 	records_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	records_button.pressed.connect(show_records.bind(id))
+	records_button.focus_entered.connect(_reveal_card.bind(records_button))
 	actions.add_child(records_button)
 	records_buttons.append(records_button)
 	return panel
+
+
+func _reveal_card(control: Control) -> void:
+	# Freshly rebuilt grids need two layout frames before scroll bounds are valid.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(control) and control.has_focus() and is_visible_in_tree():
+		var card := control
+		while card.get_parent() != cards:
+			card = card.get_parent() as Control
+		$Margin/Rows/Scroll.ensure_control_visible(card)
 
 
 func start_level(id: int) -> void:
@@ -194,5 +207,6 @@ func _on_settings_closed(_saved: bool) -> void:
 func _label(text: String, color: Color = Color(0.95, 0.94, 0.78)) -> Label:
 	var label := Label.new()
 	label.text = text
+	label.add_theme_font_size_override("font_size", 12)
 	label.add_theme_color_override("font_color", color)
 	return label

@@ -86,7 +86,7 @@ func _run() -> void:
 	_click(hud.pause_levels_button)
 	var picker: Control = hud.pause_levels
 	_check(game.phase == game.Phase.LEVELS and picker.visible, "Levels opens the shared level picker within the paused attempt")
-	_check(picker.cards.get_child_count() == LevelCatalog.COUNT, "The same three level cards are available from pause")
+	_check(picker.cards.get_child_count() == LevelCatalog.COUNT, "All campaign level cards are available from pause")
 	_check(not picker.play_buttons[0].disabled and picker.play_buttons[1].disabled, "Paused level selection respects campaign locks")
 	_check(current_scene == game and game.get_instance_id() == initial_id, "Browsing levels does not replace the current game")
 	await _capture("pause-levels.png")
@@ -161,7 +161,7 @@ func _run() -> void:
 	_check(game.phase == game.Phase.COMPLETE and game.hud.result_overlay.visible, "Pause navigation also restores successful results")
 	game.hud.menu_button.pressed.emit()
 	await _wait(8)
-	_check(current_scene is Control and current_scene.has_node("Margin/Rows/Cards"), "The explicit result Levels button still opens the main level picker")
+	_check(current_scene is Control and current_scene.has_node("Margin/Rows/Scroll/Cards"), "The explicit result Levels button still opens the main level picker")
 	print("Pause checks: %d passed, %d failed." % [checks - failures, failures])
 	current_scene.queue_free()
 	await process_frame

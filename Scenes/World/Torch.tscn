@@ -1,0 +1,47 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://Scripts/World/torch.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/torch_anim.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://Resources/World/warm_light.tres" id="3_light"]
+
+[sub_resource type="AtlasTexture" id="frame0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="frame1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="frame2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="frame3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="SpriteFrames" id="flame_frames"]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame0")}, {"duration": 1.0, "texture": SubResource("frame1")}, {"duration": 1.0, "texture": SubResource("frame2")}, {"duration": 1.0, "texture": SubResource("frame3")}], "loop": true, "name": &"burn", "speed": 8.0}]
+
+[sub_resource type="CanvasItemMaterial" id="unlit_flame"]
+light_mode = 1
+
+[node name="Torch" type="Node2D" groups=["world_torches"]]
+texture_filter = 1
+script = ExtResource("1_script")
+
+[node name="Flame" type="AnimatedSprite2D" parent="."]
+material = SubResource("unlit_flame")
+position = Vector2(0, -8)
+sprite_frames = SubResource("flame_frames")
+animation = &"burn"
+autoplay = "burn"
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(0, -10)
+color = Color(1, 0.78, 0.55, 1)
+energy = 0.48
+texture = ExtResource("3_light")
+texture_scale = 0.85
+shadow_enabled = true
+shadow_filter = 1

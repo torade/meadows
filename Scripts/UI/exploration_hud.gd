@@ -190,7 +190,7 @@ func show_result(completed: bool, summary: Dictionary, number: int = 1) -> void:
 	var rows := $Screen/ResultOverlay/Center/Panel/Margin/Rows
 	var finale := completed and number == LevelCatalog.COUNT
 	rows.get_node("Heading").text = "ALL MEADOWS CLEARED" if finale else ("MEADOW CLEARED" if completed else "OUT OF HEARTS")
-	rows.get_node("Description").text = "All three keys found. You made it home!" if finale else ("You found the key and reached the old coop." if completed else "The chickens caught you. Give it another try!")
+	rows.get_node("Description").text = "All %d keys found. You made it home!" % LevelCatalog.COUNT if finale else ("You found the key and reached the old coop." if completed else "The chickens caught you. Give it another try!")
 	rows.get_node("Results").text = "Time  %s\nEggs  %d / %d\nChickens defeated  %d / %d\nHearts remaining  %d / 3" % [
 		format_time(summary["time"]), summary["eggs"], summary["total_eggs"],
 		summary["chickens"], summary["total_chickens"], summary["hearts"],

@@ -46,13 +46,21 @@ horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Margin/Rows"]
 layout_mode = 2
-text = "Three keys. Three meadows. One determined cat."
+text = "Four keys. From sunlit fields to Moonlit Hollow."
 horizontal_alignment = 1
 
-[node name="Cards" type="HBoxContainer" parent="Margin/Rows"]
+[node name="Scroll" type="ScrollContainer" parent="Margin/Rows"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 10
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Cards" type="GridContainer" parent="Margin/Rows/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
 
 [node name="Help" type="Label" parent="Margin/Rows"]
 layout_mode = 2

@@ -1,0 +1,455 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Actors/Chicken.tscn" id="1_b3qud"]
+[ext_resource type="Script" path="res://Scripts/Actors/chicken.gd" id="2_utlqt"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Egg_And_Nest.png" id="3_0vbgr"]
+[ext_resource type="PackedScene" path="res://Scenes/Gameplay/Pickup.tscn" id="4_2i7k6"]
+[ext_resource type="Script" path="res://Scripts/Gameplay/pickup.gd" id="5_sv8kl"]
+[ext_resource type="PackedScene" path="res://Scenes/Gameplay/LevelExit.tscn" id="6_t7mdx"]
+[ext_resource type="Script" path="res://Scripts/Gameplay/level_exit.gd" id="7_81vpk"]
+
+[node name="Gameplay" type="Node2D" unique_id=667783093]
+y_sort_enabled = true
+
+[node name="Chickens" type="Node2D" parent="." unique_id=422757011]
+y_sort_enabled = true
+
+[node name="Guard01" type="CharacterBody2D" parent="Chickens" unique_id=1077558547 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(296, 728)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Guard02" type="CharacterBody2D" parent="Chickens" unique_id=415757622 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(296, 568)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Guard03" type="CharacterBody2D" parent="Chickens" unique_id=110131021 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(424, 536)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Guard04" type="CharacterBody2D" parent="Chickens" unique_id=1780574426 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(488, 440)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Guard05" type="CharacterBody2D" parent="Chickens" unique_id=2115440025 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(488, 296)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Guard06" type="CharacterBody2D" parent="Chickens" unique_id=815220032 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(632, 216)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Guard07" type="CharacterBody2D" parent="Chickens" unique_id=1891589755 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(824, 216)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Guard08" type="CharacterBody2D" parent="Chickens" unique_id=1771626553 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(1000, 216)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Guard09" type="CharacterBody2D" parent="Chickens" unique_id=1006283585 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(1176, 200)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Guard10" type="CharacterBody2D" parent="Chickens" unique_id=978462392 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(1128, 456)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Guard11" type="CharacterBody2D" parent="Chickens" unique_id=1392368958 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(1208, 616)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Guard12" type="CharacterBody2D" parent="Chickens" unique_id=1121047875 groups=["chickens"] instance=ExtResource("1_b3qud")]
+texture_filter = 1
+position = Vector2(1192, 824)
+collision_layer = 4
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("2_utlqt")
+chase_speed = 72.0
+detection_radius = 116.0
+home_leash = 160.0
+max_health = 3
+patrol_offsets = PackedVector2Array(-24, 0, 0, -24, 24, 0, 0, 24)
+
+[node name="Nests" type="Node2D" parent="." unique_id=1280510743]
+z_index = -1
+
+[node name="Nest01" type="Sprite2D" parent="Nests" unique_id=173094218]
+position = Vector2(296, 728)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Nest02" type="Sprite2D" parent="Nests" unique_id=1430932232]
+position = Vector2(296, 568)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Nest03" type="Sprite2D" parent="Nests" unique_id=721769339]
+position = Vector2(424, 536)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Nest04" type="Sprite2D" parent="Nests" unique_id=1668325771]
+position = Vector2(488, 440)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Nest05" type="Sprite2D" parent="Nests" unique_id=1896611544]
+position = Vector2(488, 296)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Nest06" type="Sprite2D" parent="Nests" unique_id=1262349948]
+position = Vector2(632, 216)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Nest07" type="Sprite2D" parent="Nests" unique_id=2110470802]
+position = Vector2(824, 216)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Nest08" type="Sprite2D" parent="Nests" unique_id=1540988868]
+position = Vector2(1000, 216)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Nest09" type="Sprite2D" parent="Nests" unique_id=191076523]
+position = Vector2(1176, 200)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Nest10" type="Sprite2D" parent="Nests" unique_id=1377877899]
+position = Vector2(1128, 456)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Nest11" type="Sprite2D" parent="Nests" unique_id=1868034434]
+position = Vector2(1208, 616)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Nest12" type="Sprite2D" parent="Nests" unique_id=1065139158]
+position = Vector2(1192, 824)
+texture = ExtResource("3_0vbgr")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Pickups" type="Node2D" parent="." unique_id=1454295395]
+y_sort_enabled = true
+
+[node name="Egg01" type="Area2D" parent="Pickups" unique_id=1070927986 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(200, 792)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg02" type="Area2D" parent="Pickups" unique_id=1532536549 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(264, 792)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg03" type="Area2D" parent="Pickups" unique_id=1073267478 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(296, 744)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg04" type="Area2D" parent="Pickups" unique_id=1413581778 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(296, 712)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg05" type="Area2D" parent="Pickups" unique_id=1587564720 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(296, 616)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg06" type="Area2D" parent="Pickups" unique_id=840544904 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(296, 552)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg07" type="Area2D" parent="Pickups" unique_id=637741511 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(360, 536)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg08" type="Area2D" parent="Pickups" unique_id=431787123 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(456, 536)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg09" type="Area2D" parent="Pickups" unique_id=1550170738 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(488, 488)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg10" type="Area2D" parent="Pickups" unique_id=298731629 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(488, 440)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg11" type="Area2D" parent="Pickups" unique_id=225172288 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(488, 344)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg12" type="Area2D" parent="Pickups" unique_id=1636287946 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(488, 280)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg13" type="Area2D" parent="Pickups" unique_id=1550846849 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(536, 216)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg14" type="Area2D" parent="Pickups" unique_id=1702870094 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(632, 216)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg15" type="Area2D" parent="Pickups" unique_id=1836902421 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(776, 216)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg16" type="Area2D" parent="Pickups" unique_id=1717876700 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(888, 216)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg17" type="Area2D" parent="Pickups" unique_id=2061333439 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(968, 216)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg18" type="Area2D" parent="Pickups" unique_id=1984128640 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(1064, 184)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg19" type="Area2D" parent="Pickups" unique_id=194368324 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(1128, 152)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg20" type="Area2D" parent="Pickups" unique_id=1478579817 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(1240, 152)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg21" type="Area2D" parent="Pickups" unique_id=402956093 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(1064, 312)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg22" type="Area2D" parent="Pickups" unique_id=1054357313 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(1064, 440)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg23" type="Area2D" parent="Pickups" unique_id=2121333202 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(1288, 504)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg24" type="Area2D" parent="Pickups" unique_id=780003130 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(1288, 584)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg25" type="Area2D" parent="Pickups" unique_id=1521117367 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(1208, 632)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg26" type="Area2D" parent="Pickups" unique_id=854562290 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(1000, 632)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg27" type="Area2D" parent="Pickups" unique_id=849832770 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(872, 664)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg28" type="Area2D" parent="Pickups" unique_id=628907639 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(872, 760)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg29" type="Area2D" parent="Pickups" unique_id=606772688 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(1304, 824)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg30" type="Area2D" parent="Pickups" unique_id=811849658 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(424, 792)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg31" type="Area2D" parent="Pickups" unique_id=1960806506 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(568, 792)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="Egg32" type="Area2D" parent="Pickups" unique_id=353127044 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(200, 536)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+
+[node name="LevelKey" type="Area2D" parent="Pickups" unique_id=1241266157 groups=["pickups"] instance=ExtResource("4_2i7k6")]
+position = Vector2(1176, 152)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("5_sv8kl")
+kind = 1
+
+[node name="Exit" type="Area2D" parent="." unique_id=113693426 instance=ExtResource("6_t7mdx")]
+position = Vector2(1256, 824)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("7_81vpk")

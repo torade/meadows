@@ -26,7 +26,7 @@ func _run() -> void:
 	root.add_child(menu)
 	current_scene = menu
 	await process_frame
-	_check(not menu.play_buttons[0].disabled and menu.play_buttons[1].disabled and menu.play_buttons[2].disabled, "Level picker enforces initial locks")
+	_check(not menu.play_buttons[0].disabled and menu.play_buttons[1].disabled and menu.play_buttons[2].disabled and menu.play_buttons[3].disabled, "Level picker enforces initial locks")
 	_check(menu.play_buttons[0].has_focus(), "The playable card receives keyboard and gamepad focus")
 	menu.start_level(2)
 	_check(not menu.starting, "Calling a locked card cannot bypass progression")
@@ -66,7 +66,7 @@ func _run() -> void:
 			_check(game.eggs == 0 and game.total_chickens == 7, "Retry restores the selected map's inventory and enemies")
 		if id == 3:
 			_check(game.player.health == 1, "Level three receives level two's one surviving heart")
-			_check(chicken.max_health == 3, "Final-map chickens require three hits")
+			_check(chicken.max_health == 3, "Bramble Watch chickens require three hits")
 		await _capture_map(id)
 		if id < 3:
 			game.player.take_damage(game.player.global_position, id)
@@ -75,12 +75,12 @@ func _run() -> void:
 		_check(progress.is_completed(id), "Completion records level %d" % id)
 		_check(not progress.get_record(id).get("runs", []).is_empty(), "Level %d stores a ranked clear" % id)
 		await _capture("stage3-results-%d.png" % id)
-		if id < 3:
+		if id < LevelCatalog.COUNT:
 			_check(progress.is_unlocked(id + 1) and game.hud.next_button.visible, "Completion unlocks the next map")
 			game.hud.next_button.pressed.emit()
 			await _wait_for_game()
-	_check(not game.hud.next_button.visible, "The final result never offers a nonexistent fourth map")
-	_check(game.hud.get_node("Screen/ResultOverlay/Center/Panel/Margin/Rows/Heading").text == "ALL MEADOWS CLEARED", "The third exit shows the campaign victory screen")
+	_check(not game.hud.next_button.visible, "The final result never offers a nonexistent fifth map")
+	_check(game.hud.get_node("Screen/ResultOverlay/Center/Panel/Margin/Rows/Heading").text == "ALL MEADOWS CLEARED", "The fourth exit shows the campaign victory screen")
 	# Fill the in-memory leaderboard to exercise its full-height menu layout.
 	for index in 9:
 		progress.record_completion(1, _summary(30.0 + index, index))
@@ -88,7 +88,7 @@ func _run() -> void:
 	await _wait(8)
 	menu = current_scene as Control
 	_check(menu != null and menu.has_node("RecordsOverlay"), "Result menu returns to the level picker")
-	_check(not menu.play_buttons[2].disabled and not menu.records_buttons[2].disabled, "Cleared campaign exposes every map and its records")
+	_check(not menu.play_buttons[3].disabled and not menu.records_buttons[3].disabled, "Cleared campaign exposes every map and its records")
 	await _capture("stage3-level-select-cleared.png")
 	menu.records_buttons[0].pressed.emit()
 	_check(menu.records_overlay.visible, "TOP 10 opens the selected map's saved rankings")
@@ -235,7 +235,7 @@ func _test_disk_saves() -> void:
 	_check(not loaded.load_progress() and loaded.unlocked_level == 1, "An invalid save without a backup falls back safely")
 	_check(FileAccess.get_file_as_string(malformed_path) == "[]", "Loading invalid data never deletes or overwrites the original file")
 	_write_text(malformed_path, JSON.stringify({"version": 1, "unlocked_level": 100000, "records": {"1": {"clears": "invalid", "best_eggs": {}, "runs": [null, {}, {"time": "bad"}, _summary(9.0, 999)]}}, "settings": {"music_volume": "invalid", "sfx_volume": -50}}))
-	_check(loaded.load_progress() and loaded.unlocked_level == 3, "Malformed fields are validated and bounded")
+	_check(loaded.load_progress() and loaded.unlocked_level == LevelCatalog.COUNT, "Malformed fields are validated and bounded")
 	_check(loaded.get_record(1)["best_eggs"] == 20 and loaded.settings["sfx_volume"] == 0.0, "Invalid record totals and settings cannot escape their valid ranges")
 	var blocked := folder.path_join("directory_not_file")
 	DirAccess.make_dir_recursive_absolute(blocked)

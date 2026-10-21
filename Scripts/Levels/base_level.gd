@@ -3,6 +3,7 @@ extends Node2D
 ## Shared metadata and navigation sampled from the actual, editable world colliders.
 
 const CELL_SIZE := 16
+const ENVIRONMENT_SCRIPT = preload("res://Scripts/World/level_environment.gd")
 
 @export var level_title: String = "Meadow Crossing"
 @export var world_bounds: Rect2i = Rect2i(0, 0, 1024, 704)
@@ -11,11 +12,20 @@ const CELL_SIZE := 16
 @export var initial_objective: String = "Find the key in the orchard"
 @export var intro_message: String = "Find the orchard key, then reach the old coop."
 @export var key_found_message: String = "Key found! Cross the bridge and reach the old coop."
+@export var nighttime: bool = false
 
 @onready var spawn_point: Marker2D = $SpawnPoint
 
 var navigation := AStarGrid2D.new()
 var navigation_ready: bool = false
+var environment: Node2D
+
+
+func _ready() -> void:
+	environment = ENVIRONMENT_SCRIPT.new()
+	environment.name = "Environment"
+	add_child(environment)
+	environment.setup(self)
 
 
 func get_spawn_position() -> Vector2:
